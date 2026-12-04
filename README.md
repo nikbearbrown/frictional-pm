@@ -1,12 +1,11 @@
 # Frictional PM
 
-A weekly project-management audit for Fellows and other contributor cohorts. The agent checks what the records actually show and prepares one useful note per person. Humans own discussion, judgment, and any HR decision.
+**Frictional PM is a weekly, evidence-first project review for fellows and volunteers.** It runs [Frictional](https://github.com/nikbearbrown/frictional) unchanged on approved material, then uses the findings to prepare individual feedback and a dated private PM assessment. It answers: What did the person report? Where exactly is the work? What does the evidence actually support? What should happen next?
 
-1. Use a private roster and approved read-only sources. Pin the reporting period, exact timezone/cutoff and evidence snapshot.
-2. Check reports on main, substantive open-PR reports, and separately linked evidence. A commit alone is not a weekly report.
-3. Draft individualized feedback: what landed, what is missing, the next deliverable and its owner, a Frictional claim-to-evidence check, and a private OPT reminder where applicable.
-4. Preview drafts, get the authorized human's approval of exact content and recipients, and record any verified send. If feedback goes unanswered after the configured response window, a human PM reaches out. Silence isn't a departure.
-5. If a fellow says they have left, direct them to the designated HR channel, and prepare a private handoff for review. No automatic termination, status change, HR message or immigration filing.
+1. **Collect the right week.** Use the private active roster, the team's reporting window, and approved sources. Check reports on main and in open PRs, along with linked project evidence. Track the period the work covers separately from when the report was first verified. Flag confirmed backfills and note overlapping windows; a merge date alone doesn't prove a report was late.
+2. **Check claims against the work.** For each material claim, locate the exact PR diff, commit, file and lines, or versioned deliverable. Inspect the dated Frictional history and test or verification result, and say what they show. Distinguish supported, partial, conflicting, inaccessible and unverified claims. A filed report is not proof of the work, and an unchecked source is not a missing report.
+3. **Draft feedback the fellow can act on.** Say what holds up, what needs a better link or check, and what to do next. Keep any applicable OPT documentation questions private and separate from the PM assessment; the tool does not determine immigration status.
+4. **Keep people in charge.** The tool does not send mail or make personnel decisions. A human approves any outreach, follows up when needed, and handles any HR conversation. Silence isn't evidence that someone left.
 
 **Run the synthetic audit locally** (Python 3.10+, stdlib only):
 

@@ -19,3 +19,9 @@ Run the bundled deterministic staging tool first if an approved snapshot exists.
 ## Frictional handoff
 
 Run the existing Frictional audit on the scoped material and supply its v2 JSON to Frictional PM using the documented weekly folder layout. Do not reimplement Frictional checks, execute the fellow's code, or treat a reported observation as a favorable originality verdict. Convert its evidence or gaps into volunteer-facing next steps; use the private OPT overlay only when its category is verified. Human review owns scope, claim support and sending.
+
+### Evidence-first weekly review
+
+For each material assertion, record the claimed work, exact artifact locator (prefer a commit-pinned file and lines, PR diff, or versioned deliverable), dated Frictional process trace, verification receipt, and what inspecting that evidence actually showed. Open only authorized, relevant evidence; do not run contributor code. Do not treat the report itself, a repo homepage, or a bare link as proof. Use supported within checked scope, partial, contradicted, inaccessible, or unverified. A static Frictional check is a source of observations, not automatic support for a fellow's claim.
+
+Record the work window separately from the first verified posting date and its receipt. Record backfill with a source that establishes it. A later merge, an overlapping team week, or an unknown cutoff does not establish lateness. Use explicit unavailable for unchecked sources and missing only after a scoped source check. Intake review fields, including evidence_reviewed and timing_status, must come from a trusted review, never copied from a fellow's assertions.

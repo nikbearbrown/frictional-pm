@@ -35,12 +35,38 @@ class Weekly(unittest.TestCase):
         self.assertIn("narrow it", self.body(report=report))
 
     def test_conflict(self):
-        report = {"status": "main", "frictional_ref": "log", "claims": [{"support_status":"contradicted"}]}
+        report = {"status": "main", "frictional_ref": "log", "claims": [{"support_status":"contradicted", "artifact_ref":"pinned diff", "observed_result":"No fixture changed", "evidence_reviewed":True}]}
         self.assertIn("conflicts", self.body(report=report))
 
     def test_unknown_source_is_not_missing(self):
         a = m.draft(self.person(), "2026-11-30", False)
         self.assertEqual(a["report_status"], "unavailable")
+
+    def test_omit_person_status_even_with_global_evidence(self):
+        self.assertEqual(self.run_one()["report_status"], "unavailable")
+
+    def test_claim_requires_independent_review_and_locator(self):
+        c = dict(claim="Added a regression case", artifact_ref="commit#test",
+                 process_ref="log#retry", verification_ref="run#case-1",
+                 observed_result="Case 1 rejected an empty input", support_status="supported")
+        report = dict(status="main", report_ref="report", frictional_ref="log", claims=[c])
+        self.assertIn("unverified", self.body(report=report))
+        c["evidence_reviewed"] = True
+        self.assertIn("supported within the checked scope", self.body(report=report))
+        self.assertIn("commit#test", self.body(report=report))
+        c["artifact_ref"] = "report#claim"
+        self.assertNotIn("supported within the checked scope", self.body(report=report))
+
+    def test_backfill_needs_basis_separate_from_work_dates(self):
+        report = dict(status="main", work_start="2026-11-23", work_end="2026-11-27",
+                      first_verified_post_date="2026-12-04", posting_evidence_ref="pr#opened",
+                      timing_status="backfilled")
+        b = self.body(report=report)
+        self.assertIn("Work covered: 2026-11-23 through 2026-11-27.", b)
+        self.assertIn("First verified posting: 2026-12-04", b)
+        self.assertNotIn("Timing: backfilled", b)
+        report["timing_evidence_ref"] = "pr#author-confirmation"
+        self.assertIn("Timing: backfilled. Basis: pr#author-confirmation", self.body(report=report))
 
     def test_silence_without_followup_does_not_escalate(self):
         self.assertEqual(self.run_one(reply_status="no_reply_verified")["route"], "review_draft")

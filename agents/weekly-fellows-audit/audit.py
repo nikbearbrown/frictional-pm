@@ -65,26 +65,78 @@ def opt_flags(person):
     return flags
 
 
+def short(value):
+    return " ".join(value.split())[:500] if isinstance(value, str) else ""
+
+
+def iso_day(value):
+    try:
+        day = date.fromisoformat(value)
+        return day.isoformat() if day.isoformat() == value else ""
+    except (ValueError, TypeError):
+        return ""
+
+
+def timing_notes(report):
+    start = iso_day(report.get("work_start"))
+    end = iso_day(report.get("work_end"))
+    posted = iso_day(report.get("first_verified_post_date"))
+    notes = []
+    if start and end and start <= end:
+        notes.append(f"Work covered: {start} through {end}.")
+    if posted:
+        ref = short(report.get("posting_evidence_ref"))
+        if ref:
+            notes.append(f"First verified posting: {posted}. Source: {ref}")
+    timing = report.get("timing_status")
+    basis = short(report.get("timing_evidence_ref"))
+    if timing == "backfilled" and basis:
+        notes.append(f"Timing: backfilled. Basis: {basis}")
+    elif timing == "overlapping_window" and basis:
+        notes.append(f"Timing: work window overlaps this sample. Basis: {basis}")
+    else:
+        notes.append("Timing: backfill or on-time status was not established. A merge date alone does not establish submission timing.")
+    return notes
+
+
 def process_flags(report):
+    notes = []
     if not report.get("frictional_ref"):
-        return ["Link your dated Frictional history: what you tried, where you got stuck, what you changed, and how you checked it."]
+        notes.append("Link your dated Frictional history: what you tried, where you got stuck, what you changed, and how you checked it.")
     claims = report.get("claims") or []
     if not claims:
-        return ["Add one material claim and link its artifact, dated process trace, and verification result, or explicitly record that no work was done."]
-    result = []
+        return notes + ["No material claim was independently verified. For each claim, point to the exact work, such as a pinned PR diff, file and lines, or a dated deliverable, and show the check and result."]
     for i, claim in enumerate(claims, 1):
-        if claim.get("support_status") == "contradicted":
-            result.append(f"Claim {i}: the recorded evidence conflicts with the claim. Reconcile it with your PM before treating it as verified.")
-            continue
-        fields = {"artifact_ref": "artifact", "process_ref": "dated process evidence", "verification_ref": "verification receipt", "observed_result": "observed result"}
-        missing = [label for key, label in fields.items() if not claim.get(key)]
+        label = short(claim.get("claim"))
+        notes.append(f"Claim {i} (as reported): {label or 'not stated specifically'}")
+        fields = {"artifact_ref": "artifact", "process_ref": "dated process evidence", "verification_ref": "verification receipt"}
+        refs = {k: short(claim.get(k)) for k in fields}
+        # A report repeating a claim is not its own supporting artifact.
+        report_ref = short(report.get("report_ref"))
+        if report_ref and refs["artifact_ref"].split("#", 1)[0] == report_ref.split("#", 1)[0]:
+            refs["artifact_ref"] = ""
+        missing = [fields[k] for k, val in refs.items() if not val]
+        for k, val in refs.items():
+            if val:
+                notes.append(f"Claim {i} {fields[k]}: {val}")
+        observed = short(claim.get("observed_result"))
+        state = claim.get("support_status")
+        # Only trusted intake may set assessment fields, after opening the cited evidence.
+        checked = claim.get("evidence_reviewed") is True and bool(refs["artifact_ref"] and observed)
+        if state == "supported" and checked and not missing and label:
+            notes.append(f"Claim {i}: supported within the checked scope. Observed: {observed}")
+        elif state == "contradicted" and checked:
+            notes.append(f"Claim {i}: the reviewed evidence conflicts with the claim. Observed: {observed}")
+        elif state == "partial":
+            notes.append(f"Claim {i}: narrow it to what the evidence actually supports." +
+                         (f" Observed: {observed}" if checked else " Evidence review is still needed."))
+        elif state == "inaccessible":
+            notes.append(f"Claim {i}: evidence could not be opened. Supply an accessible version or ask your PM to review it privately.")
+        else:
+            notes.append(f"Claim {i}: unverified. References alone are not proof; compare the exact work and check result with the claim.")
         if missing:
-            result.append(f"Claim {i}: add " + ", ".join(missing) + ".")
-        if claim.get("support_status") == "partial":
-            result.append(f"Claim {i}: narrow it to what the evidence actually supports.")
-        elif claim.get("support_status") != "supported" and not missing:
-            result.append(f"Claim {i}: references are present; a human still needs to check that they support the claim.")
-    return result
+            notes.append(f"Claim {i}: add " + ", ".join(missing) + ".")
+    return notes
 
 
 def draft(person, period, evidence_available, duplicate=False):
@@ -98,7 +150,7 @@ def draft(person, period, evidence_available, duplicate=False):
         return {"person_id": fid, "route": "hold_identity", "draft": None}
     route, feedback, no_further_draft = contact_flags(person)
     reported = person.get("report") or {}
-    status = reported.get("status", "missing") if evidence_available else "unavailable"
+    status = reported.get("status", "unavailable") if evidence_available else "unavailable"
     if not evidence_available or status not in {"main", "open_pr", "missing", "unavailable", "template"}:
         status = "unavailable"
     if (person.get("approved_leave") is True or person.get("partial_week") is True) and status in {"missing", "template"}:
@@ -106,9 +158,10 @@ def draft(person, period, evidence_available, duplicate=False):
     elif status in {"main", "open_pr"}:
         feedback.append("A report is on main." if status == "main" else "A report was submitted in an open PR; pending merge is not missing work.")
         if reported.get("report_ref"):
-            feedback.append("Report: " + reported["report_ref"])
+            feedback.append("Report (not proof of work): " + reported["report_ref"])
+        feedback.extend(timing_notes(reported))
         if reported.get("work_summary"):
-            feedback.append("Your report describes: " + reported["work_summary"])
+            feedback.append("Reported work (not independently verified here): " + reported["work_summary"])
         missing = [name for name in REQUIRED if not reported.get(name)]
         if not reported.get("slides_ref") and not reported.get("presentation_explanation"):
             missing.append("slides or presentation status")
