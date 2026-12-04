@@ -34,4 +34,6 @@ Add `"frictional_target": {"kind": "folder", "name": "scoped-material"}` for tha
 
 ## Save a dated weekly PM assessment
 
+For Humanitarians AI, a copy of each dated weekly assessment is kept in a separate private archive for Nik Bear Brown. Fellows and other contributors do not have access to that archive. Editing a submission, updating a PR, or replacing a file on GitHub does not change the saved private assessment. Corrections and backfilled work can be recorded in a new, dated review without overwriting the original.
+
 To keep a weekly record, use a separately approved private checkout or workspace with owner-only permissions. Add `--private-weekly-root /path/to/private-checkout` to the command above. It creates `frictional-pm/<week-start>/weekly-assessment.md` with the week’s observations and next steps. It excludes OPT notes, contact addresses, and raw audit facts. Nothing is committed to Git or uploaded automatically. Review the audience before committing to a designated private repo. Never point the output at a public repo.
