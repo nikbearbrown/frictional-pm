@@ -15,3 +15,7 @@ description: Prepare a weekly, evidence-backed audit and individual feedback for
 8. Return a private summary of coverage, blocked actions, and evidence. Fail closed on identity uncertainty, contradictions, or unavailable sources. Do not publish rosters, individual results or compliance notes.
 
 Run the bundled deterministic staging tool first if an approved snapshot exists. The output is an outbox for human review, not authorization.
+
+## Frictional handoff
+
+Run the existing Frictional audit on the scoped material and supply its v2 JSON to Frictional PM using the documented weekly folder layout. Do not reimplement Frictional checks, execute the fellow's code, or treat a reported observation as a favorable originality verdict. Convert its evidence or gaps into volunteer-facing next steps; use the private OPT overlay only when its category is verified. Human review owns scope, claim support and sending.

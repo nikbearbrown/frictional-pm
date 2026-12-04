@@ -1,8 +1,11 @@
 """Offline, draft-only audit of a trusted normalized evidence snapshot."""
+import argparse
 import json
 import math
 import re
-import sys
+from pathlib import Path
+from frictional_input import collect, draft_notes
+from weekly_output import save as save_weekly
 from collections import Counter
 from datetime import date
 
@@ -136,20 +139,41 @@ def draft(person, period, evidence_available, duplicate=False):
                 "to": email, "subject": header, "body": "\n\n".join(feedback)}}
 
 
-def audit(snapshot):
+def audit(snapshot, frictional_dir=None, include_audit_evidence=False):
     parsed = date.fromisoformat(snapshot["period"])
     if parsed.isoformat() != snapshot["period"]:
         raise ValueError("period must be YYYY-MM-DD")
     people = snapshot["fellows"]
     ids = Counter(p.get("id") for p in people)
     emails = Counter(str(p.get("email", "")).lower() for p in people)
-    return [draft(p, snapshot["period"], snapshot.get("evidence_available") is True,
-                  ids[p.get("id")] > 1 or emails[str(p.get("email", "")).lower()] > 1)
-            for p in people]
+    rows = []
+    for p in people:
+        duplicate = ids[p.get("id")] > 1 or emails[str(p.get("email", "")).lower()] > 1
+        row = draft(p, snapshot["period"], snapshot.get("evidence_available") is True, duplicate)
+        if frictional_dir is not None and row.get("draft") is not None and row.get("report_status") in {"main", "open_pr"}:
+            imported = collect(frictional_dir, snapshot["period"], p)
+            notes = draft_notes(imported)
+            row["draft"]["body"] += "\n\n" + "\n\n".join(notes)
+            row["pm_summary"].extend(notes)
+            row["frictional_audit"] = imported if include_audit_evidence else {"status": imported["status"]}
+        rows.append(row)
+    return rows
 
 
 if __name__ == "__main__":
-    if len(sys.argv) != 2:
-        raise SystemExit("Usage: python audit.py PRIVATE_SNAPSHOT.json")
-    with open(sys.argv[1], encoding="utf-8") as handle:
-        print(json.dumps(audit(json.load(handle)), indent=2))
+    parser = argparse.ArgumentParser(description="Draft private weekly feedback. Never sends email.")
+    parser.add_argument("snapshot", help="Verified weekly snapshot JSON")
+    parser.add_argument("--frictional-dir", type=Path, help="Private root of dated upstream audit outputs")
+    parser.add_argument("--private-weekly-root", type=Path, help="Existing approved private checkout/workspace; writes a dated PM assessment locally")
+    parser.add_argument("--include-audit-evidence", action="store_true", help="Include upstream facts and locators for authorized review only")
+    args = parser.parse_args()
+    if args.frictional_dir is not None and not args.frictional_dir.is_dir():
+        parser.error("--frictional-dir must be an existing private directory")
+    if args.include_audit_evidence and args.frictional_dir is None:
+        parser.error("--include-audit-evidence requires --frictional-dir")
+    with open(args.snapshot, encoding="utf-8") as handle:
+        snapshot = json.load(handle)
+    rows = audit(snapshot, args.frictional_dir, args.include_audit_evidence)
+    if args.private_weekly_root is not None:
+        save_weekly(args.private_weekly_root, snapshot["period"], rows)
+    print(json.dumps(rows, indent=2))

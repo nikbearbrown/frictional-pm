@@ -1,8 +1,10 @@
 import importlib.util
+import sys
 import unittest
 from pathlib import Path
 
 path = Path(__file__).resolve().parents[1] / "agents/weekly-fellows-audit/audit.py"
+sys.path.insert(0, str(path.parent))
 spec = importlib.util.spec_from_file_location("weekly", path)
 m = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(m)
