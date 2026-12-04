@@ -1,0 +1,54 @@
+{
+  "period": "2026-11-30",
+  "evidence_available": true,
+  "fellows": [
+    {
+      "id": "example-1",
+      "email": "one@example.org",
+      "identity_verified": true,
+      "report": {
+        "status": "open_pr",
+        "report_ref": "synthetic/pr-1",
+        "project": "Example intake",
+        "pm": "Example PM",
+        "work_summary": "Prepared an intake validation patch.",
+        "artifact_refs": [
+          "synthetic/pr-1"
+        ],
+        "presentation_explanation": "No presentation this week.",
+        "frictional_ref": "synthetic/frictional-1",
+        "claims": [
+          {
+            "artifact_ref": "synthetic/pr-1",
+            "process_ref": "synthetic/iteration-1",
+            "verification_ref": "synthetic/fixture-1",
+            "observed_result": "Rejected blank required field.",
+            "support_status": "partial"
+          }
+        ]
+      }
+    },
+    {
+      "id": "example-2",
+      "email": "two@example.org",
+      "identity_verified": true,
+      "opt_category_verified": true,
+      "opt_category": "post-completion-opt",
+      "documented_hours": 17,
+      "hours_scope": "this_employer",
+      "report": {
+        "status": "missing"
+      }
+    },
+    {
+      "id": "example-3",
+      "email": "three@example.org",
+      "identity_verified": true,
+      "reply_status": "no_reply_verified",
+      "followup_expired": true,
+      "report": {
+        "status": "missing"
+      }
+    }
+  ]
+}
